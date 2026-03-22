@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "eu.ansvar/latvian-cybersecurity-mcp",
+  "description": "Query CERT.LV (Latvian Information Technology Security Incident Response Institution) cybersecurity guidelines, advisories, and frameworks",
+  "repository": { "url": "https://github.com/Ansvar-Systems/latvian-cybersecurity-mcp", "source": "github" },
+  "homepage": "https://ansvar.eu",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "keywords": ["cert-lv", "latvian-cybersecurity", "cybersecurity", "latvia", "information-security", "compliance", "mcp", "ansvar"],
+  "packages": [{ "registryType": "npm", "identifier": "@ansvar/latvian-cybersecurity-mcp", "version": "0.1.0", "transport": { "type": "stdio" } }]
+}
