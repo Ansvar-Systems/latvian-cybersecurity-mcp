@@ -3,8 +3,8 @@
  *
  * Schema:
  *   - guidance    — CERT.LV guidelines, recommendations, and national cybersecurity standards
- *   - advisories  — CERT-BG security advisories and alerts
- *   - frameworks  — Cybersecurity framework series covered by CERT-BG
+ *   - advisories  — CERT.LV security advisories and alerts
+ *   - frameworks  — Cybersecurity framework series covered by CERT.LV
  *
  * FTS5 virtual tables back full-text search on guidance and advisories.
  */
