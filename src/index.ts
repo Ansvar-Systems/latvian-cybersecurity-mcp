@@ -18,6 +18,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { searchGuidance, getGuidance, searchAdvisories, getAdvisory, listFrameworks } from "./db.js";
+import { buildCitation } from "./utils/citation.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -114,9 +115,37 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
     switch (name) {
       case "lv_cyber_search_guidance": { const p = SearchGuidanceArgs.parse(args); const r = searchGuidance({ query: p.query, type: p.type, series: p.series, status: p.status, limit: p.limit }); return textContent({ results: r, count: r.length }); }
-      case "lv_cyber_get_guidance": { const p = GetGuidanceArgs.parse(args); const doc = getGuidance(p.reference); return doc ? textContent(doc) : errorContent(`Guidance document not found: ${p.reference}`); }
+      case "lv_cyber_get_guidance": {
+        const p = GetGuidanceArgs.parse(args);
+        const doc = getGuidance(p.reference);
+        if (!doc) return errorContent(`Guidance document not found: ${p.reference}`);
+        const d = doc as Record<string, unknown>;
+        return textContent({
+          ...doc,
+          _citation: buildCitation(
+            String(d.reference ?? p.reference),
+            String(d.title ?? d.reference ?? p.reference),
+            "lv_cyber_get_guidance",
+            { reference: p.reference },
+          ),
+        });
+      }
       case "lv_cyber_search_advisories": { const p = SearchAdvisoriesArgs.parse(args); const r = searchAdvisories({ query: p.query, severity: p.severity, limit: p.limit }); return textContent({ results: r, count: r.length }); }
-      case "lv_cyber_get_advisory": { const p = GetAdvisoryArgs.parse(args); const a = getAdvisory(p.reference); return a ? textContent(a) : errorContent(`Advisory not found: ${p.reference}`); }
+      case "lv_cyber_get_advisory": {
+        const p = GetAdvisoryArgs.parse(args);
+        const a = getAdvisory(p.reference);
+        if (!a) return errorContent(`Advisory not found: ${p.reference}`);
+        const adv = a as Record<string, unknown>;
+        return textContent({
+          ...a,
+          _citation: buildCitation(
+            String(adv.reference ?? p.reference),
+            String(adv.title ?? adv.reference ?? p.reference),
+            "lv_cyber_get_advisory",
+            { reference: p.reference },
+          ),
+        });
+      }
       case "lv_cyber_list_frameworks": { const f = listFrameworks(); return textContent({ frameworks: f, count: f.length }); }
       case "lv_cyber_about": return textContent({ name: SERVER_NAME, version: pkgVersion, description: "CERT.LV (Latvian Information Technology Security Incident Response Institution) MCP server. Provides access to Latvian cybersecurity guidelines, security advisories, and NIS2 implementation materials.", data_source: "CERT.LV (https://www.cert.lv/)", coverage: { guidance: "CERT.LV guidelines and recommendations, NIS2 implementation materials for Latvia", advisories: "CERT.LV security advisories and alerts", frameworks: "National cybersecurity frameworks, NIS2 compliance, critical infrastructure protection" }, tools: TOOLS.map(t => ({ name: t.name, description: t.description })) });
       default: return errorContent(`Unknown tool: ${name}`);
