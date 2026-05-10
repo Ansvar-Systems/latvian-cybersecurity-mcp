@@ -119,7 +119,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const p = GetGuidanceArgs.parse(args);
         const doc = getGuidance(p.reference);
         if (!doc) return errorContent(`Guidance document not found: ${p.reference}`);
-        const d = doc as Record<string, unknown>;
+        const d = doc as unknown as Record<string, unknown>;
         return textContent({
           ...doc,
           _citation: buildCitation(
@@ -135,7 +135,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const p = GetAdvisoryArgs.parse(args);
         const a = getAdvisory(p.reference);
         if (!a) return errorContent(`Advisory not found: ${p.reference}`);
-        const adv = a as Record<string, unknown>;
+        const adv = a as unknown as Record<string, unknown>;
         return textContent({
           ...a,
           _citation: buildCitation(
