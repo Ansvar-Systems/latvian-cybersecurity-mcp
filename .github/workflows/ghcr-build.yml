@@ -164,6 +164,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Kick Watchtower
+        if: github.ref == 'refs/heads/main' && success()
+        env:
+          WATCHTOWER_TOKEN: ${{ secrets.WATCHTOWER_HTTP_API_TOKEN }}
+        run: |
+          if [ -z "$WATCHTOWER_TOKEN" ]; then
+            echo "WATCHTOWER_HTTP_API_TOKEN not set; skipping kick (will swap on hourly poll)"
+            exit 0
+          fi
+          curl -sS -m 60 -o /dev/null -w "%{http_code}\n" \
+            -X POST https://watchtower.ansvar.eu/v1/update \
+            -H "Authorization: Bearer ${WATCHTOWER_TOKEN}" || true
+
       - name: Summary
         if: always()
         run: |
